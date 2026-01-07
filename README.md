@@ -161,3 +161,101 @@ On page load, the script:
 
 If something goes wrong, errors are logged to the console without breaking the rest of the page.
 
+
+---
+
+
+## Location Filter Script
+
+This script powers the **locations directory**.  
+Instead of relying on Webflow’s built-in CMS filtering, it loads all location data from a centralized API and handles filtering entirely in the browser.
+
+Once the page loads, the script hides the original Webflow CMS list and replaces it with a faster, more flexible experience that supports state filtering, search, and deep linking—without page reloads.
+
+---
+
+## What visitors can do
+
+Visitors can:
+- Select a **state** from a dropdown to narrow results
+- **Search** for cities by name
+- Combine state + search filters
+- Link directly to a pre-filtered state using a URL parameter (future)
+
+Results update instantly as they interact with the page.
+
+---
+
+## How the script works
+
+### 1. Configuration
+
+This section defines the script’s setup.
+
+It includes:
+- The API endpoint where locations are loaded from
+- CSS selectors for the feed, dropdown, search input, and loader
+- Attribute hooks used to group cities by state
+
+If element IDs or class names change, this is usually the only place that needs updating.
+
+---
+
+### 2. Page State (Live Memory)
+
+The script keeps an in-memory map of everything on the page, including:
+- Each state and its container
+- All cities rendered under each state
+- Whether the data has finished loading
+- Cached DOM elements for fast updates
+
+This allows filtering to happen instantly without refetching data.
+
+---
+
+### 3. Loading & Normalizing Data
+
+When the page loads, the script:
+- Fetches all locations from the API
+- Normalizes the response into a simple list of `{ state, city, slug }`
+- Handles different API response shapes safely
+
+This ensures the rest of the script always works with consistent data.
+
+---
+
+### 4. Rendering Locations
+
+Once data is ready:
+- Cities are grouped into their matching state sections
+- City names are rendered as text (or links if enabled)
+- Each city is stored internally for filtering
+- The loader is hidden
+
+At this point, nothing is filtered yet—everything is ready to display.
+
+---
+
+### 5. State Dropdown Setup
+
+The state dropdown is populated dynamically based on:
+- All available states found in the markup
+- Only states that actually have cities (after data loads)
+
+If a visitor reloads the page or uses a URL parameter, their state selection is preserved when possible.
+
+---
+
+### 6. Filtering Logic
+
+Whenever the visitor:
+- Changes the state dropdown, or
+- Types into the search field
+
+The script:
+- Shows or hides entire state sections
+- Shows or hides individual cities
+- Matches against both city names and state names
+- Hides the feed entirely when no filters are active
+
+All filtering happens client-side and updates instantly.
